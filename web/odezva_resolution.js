@@ -1,13 +1,11 @@
 import { app } from "../../scripts/app.js";
 
 const PRESETS = {
-    "IG Reels / TikTok (9:16)": [1088, 1920],
-    "IG Story (9:16)": [1088, 1920],
-    "IG Post (4:5)": [1024, 1280],
-    "IG Karusel / Portret (3:4)": [1088, 1440],
-    "Selfie na vysku (9:16)": [1088, 1920],
-    "Selfie na sirku (16:9)": [1920, 1088],
-    "Ctverec (1:1)": [1024, 1024],
+    "9:16": [1088, 1920],
+    "4:5": [1024, 1280],
+    "3:4": [1088, 1440],
+    "1:1": [1024, 1024],
+    "16:9": [1920, 1088],
 };
 
 function syncDimensions(node) {

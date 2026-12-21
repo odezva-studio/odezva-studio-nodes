@@ -674,13 +674,11 @@ class OdezvaResolution:
     """Beginner-friendly aspect-ratio preset selector outputting SD3/Krea2 LATENT directly."""
 
     PRESETS = {
-        "IG Reels / TikTok (9:16)": (1088, 1920),
-        "IG Story (9:16)": (1088, 1920),
-        "IG Post (4:5)": (1024, 1280),
-        "IG Karusel / Portret (3:4)": (1088, 1440),
-        "Selfie na vysku (9:16)": (1088, 1920),
-        "Selfie na sirku (16:9)": (1920, 1088),
-        "Ctverec (1:1)": (1024, 1024),
+        "9:16": (1088, 1920),
+        "4:5": (1024, 1280),
+        "3:4": (1088, 1440),
+        "1:1": (1024, 1024),
+        "16:9": (1920, 1088),
         "Vlastni": None,
     }
 
@@ -688,7 +686,7 @@ class OdezvaResolution:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "pomer_stran": (list(cls.PRESETS.keys()), {"default": "IG Reels / TikTok (9:16)"}),
+                "pomer_stran": (list(cls.PRESETS.keys()), {"default": "9:16"}),
                 "vlastni_sirka": ("INT", {"default": 1088, "min": 256, "max": 4096, "step": 16}),
                 "vlastni_vyska": ("INT", {"default": 1920, "min": 256, "max": 4096, "step": 16}),
                 "pocet_fotek": ("INT", {"default": 1, "min": 1, "max": 8}),
