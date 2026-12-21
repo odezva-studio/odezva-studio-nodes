@@ -1,8 +1,7 @@
 """Clean Photo Processor — standalone ComfyUI custom node pack.
 
 100% original clean-room implementation using only NumPy, Pillow, PyTorch (built into ComfyUI),
-and optional piexif for clean EXIF export. Zero dependencies on INSTARAW, rgthree, or any
-third-party workflow pack.
+and optional piexif for clean EXIF export. Zero third-party workflow pack dependencies.
 """
 
 from __future__ import annotations
