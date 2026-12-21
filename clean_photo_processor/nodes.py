@@ -74,8 +74,8 @@ def _build_exif(
     camera_make: str,
     camera_model: str,
     software_version: str,
-    gps_lat: float,
-    gps_lon: float,
+    gps_lat: float | None,
+    gps_lon: float | None,
     seed: int,
 ) -> bytes:
     if piexif is None:
@@ -90,8 +90,6 @@ def _build_exif(
         seconds=py_rng.randint(0, 59),
     )
     dt_bytes = shot_dt.strftime("%Y:%m:%d %H:%M:%S").encode("ascii")
-    lat = gps_lat + py_rng.uniform(-0.025, 0.025)
-    lon = gps_lon + py_rng.uniform(-0.030, 0.030)
 
     exif_dict = {
         "0th": {
@@ -111,13 +109,16 @@ def _build_exif(
             piexif.ExifIFD.FocalLength: (6765, 1000),
             piexif.ExifIFD.FocalLengthIn35mmFilm: 24,
         },
-        "GPS": {
+    }
+    if gps_lat is not None and gps_lon is not None:
+        lat = gps_lat + py_rng.uniform(-0.025, 0.025)
+        lon = gps_lon + py_rng.uniform(-0.030, 0.030)
+        exif_dict["GPS"] = {
             piexif.GPSIFD.GPSLatitudeRef: b"N" if lat >= 0 else b"S",
             piexif.GPSIFD.GPSLatitude: _to_dms_rational(lat),
             piexif.GPSIFD.GPSLongitudeRef: b"E" if lon >= 0 else b"W",
             piexif.GPSIFD.GPSLongitude: _to_dms_rational(lon),
-        },
-    }
+        }
     return piexif.dump(exif_dict)
 
 
@@ -602,6 +603,26 @@ class CleanPhotoProcessor:
 class CleanEXIFSaver:
     """Save clean JPEG with all AI metadata stripped and optional custom camera EXIF."""
 
+    GPS_PRESETS = {
+        "Nemecko (Berlin)": (52.5200, 13.4050),
+        "Nemecko (Mnichov)": (48.1351, 11.5820),
+        "Cesko (Praha)": (50.0755, 14.4378),
+        "Slovensko (Bratislava)": (48.1486, 17.1077),
+        "Rakousko (Viden)": (48.2082, 16.3738),
+        "Svycarsko (Curych)": (47.3769, 8.5417),
+        "Polsko (Varsava)": (52.2297, 21.0122),
+        "USA (New York)": (40.7128, -74.0060),
+        "USA (Los Angeles)": (34.0522, -118.2437),
+        "USA (Miami)": (25.7617, -80.1918),
+        "Velka Britanie (Londyn)": (51.5072, -0.1276),
+        "Francie (Pariz)": (48.8566, 2.3522),
+        "Spanelsko (Madrid)": (40.4168, -3.7038),
+        "Spanelsko (Barcelona)": (41.3874, 2.1686),
+        "Italie (Milan)": (45.4642, 9.1900),
+        "Bez GPS": "NONE",
+        "Vlastni": None,
+    }
+
     @classmethod
     def INPUT_TYPES(cls):
         return {
@@ -613,6 +634,7 @@ class CleanEXIFSaver:
                 "camera_make": ("STRING", {"default": "Apple"}),
                 "camera_model": ("STRING", {"default": "iPhone 15 Pro"}),
                 "software_version": ("STRING", {"default": "18.2"}),
+                "gps_zeme": (list(cls.GPS_PRESETS.keys()), {"default": "Nemecko (Berlin)"}),
                 "gps_lat": ("FLOAT", {"default": 52.5200, "min": -90.0, "max": 90.0, "step": 0.0001}),
                 "gps_lon": ("FLOAT", {"default": 13.4050, "min": -180.0, "max": 180.0, "step": 0.0001}),
                 "seed": ("INT", {"default": 0, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
@@ -633,6 +655,7 @@ class CleanEXIFSaver:
         camera_make: str,
         camera_model: str,
         software_version: str,
+        gps_zeme: str,
         gps_lat: float,
         gps_lon: float,
         seed: int,
@@ -641,6 +664,14 @@ class CleanEXIFSaver:
         output_dir.mkdir(parents=True, exist_ok=True)
         safe_prefix = os.path.basename(filename_prefix.strip() or "clean_photo")
         results = []
+
+        preset = self.GPS_PRESETS.get(gps_zeme)
+        if preset == "NONE":
+            resolved_lat, resolved_lon = None, None
+        elif preset is None:
+            resolved_lat, resolved_lon = gps_lat, gps_lon
+        else:
+            resolved_lat, resolved_lon = preset
 
         for idx, arr in enumerate(_tensor_to_np_list(images)):
             u8 = np.clip(np.round(arr * 255.0), 0, 255).astype(np.uint8)
@@ -660,8 +691,8 @@ class CleanEXIFSaver:
                     camera_make=camera_make,
                     camera_model=camera_model,
                     software_version=software_version,
-                    gps_lat=gps_lat,
-                    gps_lon=gps_lon,
+                    gps_lat=resolved_lat,
+                    gps_lon=resolved_lon,
                     seed=(seed + idx) & 0xFFFFFFFFFFFFFFFF,
                 )
             img.save(fpath, **save_kwargs)
@@ -674,11 +705,13 @@ class OdezvaResolution:
     """Beginner-friendly aspect-ratio preset selector outputting SD3/Krea2 LATENT directly."""
 
     PRESETS = {
-        "9:16": (1088, 1920),
-        "4:5": (1024, 1280),
-        "3:4": (1088, 1440),
-        "1:1": (1024, 1024),
-        "16:9": (1920, 1088),
+        "9:16 (Reelsko / Story)": (1088, 1920),
+        "4:5 (Instagram post)": (1024, 1280),
+        "3:4 (Portret)": (1088, 1440),
+        "1:1 (Ctverec)": (1024, 1024),
+        "5:4 (Na sirku)": (1280, 1024),
+        "4:3 (Na sirku)": (1440, 1088),
+        "16:9 (Selfie na siroko)": (1920, 1088),
         "Vlastni": None,
     }
 
@@ -686,7 +719,7 @@ class OdezvaResolution:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "pomer_stran": (list(cls.PRESETS.keys()), {"default": "9:16"}),
+                "pomer_stran": (list(cls.PRESETS.keys()), {"default": "9:16 (Reelsko / Story)"}),
                 "vlastni_sirka": ("INT", {"default": 1088, "min": 256, "max": 4096, "step": 16}),
                 "vlastni_vyska": ("INT", {"default": 1920, "min": 256, "max": 4096, "step": 16}),
                 "pocet_fotek": ("INT", {"default": 1, "min": 1, "max": 8}),
