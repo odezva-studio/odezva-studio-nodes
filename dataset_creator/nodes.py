@@ -366,7 +366,7 @@ class LoRADatasetCreator:
                 "api_key": ("STRING", {"default": "", "multiline": False}),
                 "character_name": ("STRING", {"default": "my_model"}),
                 "trigger_word": ("STRING", {"default": "mymodelxyz"}),
-                "extra_description": ("STRING", {"default": "dark brown hair", "multiline": True}),
+                "extra_description": ("STRING", {"default": "", "multiline": True}),
                 "dataset_size": (["Small (10)", "Medium (18)", "Full (25)"], {"default": "Medium (18)"}),
                 "aspect_ratio": (["3:4", "1:1", "9:16"], {"default": "3:4"}),
                 "output_subfolder": ("STRING", {"default": "lora_datasets"}),
