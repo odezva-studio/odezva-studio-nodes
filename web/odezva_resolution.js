@@ -2,11 +2,11 @@ import { app } from "../../scripts/app.js";
 
 const RES_PRESETS = {
     "9:16 (Reelsko / Story)": [1088, 1920],
-    "4:5 (Instagram post)": [1024, 1280],
-    "3:4 (Portret)": [1088, 1440],
-    "1:1 (Ctverec)": [1024, 1024],
-    "5:4 (Na sirku)": [1280, 1024],
-    "4:3 (Na sirku)": [1440, 1088],
+    "4:5 (Instagram post)": [1296, 1616],
+    "3:4 (Portret)": [1248, 1664],
+    "1:1 (Ctverec)": [1440, 1440],
+    "5:4 (Na sirku)": [1616, 1296],
+    "4:3 (Na sirku)": [1664, 1248],
     "16:9 (Selfie na siroko)": [1920, 1088],
 };
 
