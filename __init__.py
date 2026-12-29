@@ -1,4 +1,6 @@
-"""Odezva Studio — aspect ratio selector for ComfyUI. No extra packages needed."""
+"""Odezva Studio — aspect ratio selector and LoRA upload button for ComfyUI. No extra packages needed."""
+
+from . import lora_upload  # noqa: F401  (registers the upload route)
 
 
 class OdezvaResolution:
