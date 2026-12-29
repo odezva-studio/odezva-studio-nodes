@@ -2,23 +2,19 @@ import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
 const CHUNK = 16 * 1024 * 1024;
-const REALISM = "smrl_social_media_krea2_e6.safetensors";
-const REALISM_URL = "https://civitai.com/models/3076933";
-const HELPERS = [REALISM, "fedor_bypass.safetensors", "snofs_krea_v1_3D.safetensors"];
+const HELPERS = ["realism_engine_krea2_v2.safetensors", "fedor_bypass.safetensors", "snofs_krea_v1_3D.safetensors"];
 
 const CSS = `
 #odz-open{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:1000;padding:14px 24px;border:0;border-radius:12px;background:#fff;color:#000;font:600 17px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 24px rgba(0,0,0,.5)}
 #odz-dlg{width:min(520px,92vw);box-sizing:border-box;padding:28px;border:1px solid #333;border-radius:16px;background:#000;color:#fff;font:16px/1.5 system-ui,sans-serif}
 #odz-dlg::backdrop{background:rgba(0,0,0,.7)}
 #odz-dlg h2{margin:0 0 16px;font-size:24px;font-weight:600}
-#odz-dlg a{color:#fff}
 #odz-drop{display:block;padding:44px 16px;border:2px dashed #777;border-radius:12px;text-align:center;font-size:18px;cursor:pointer}
 #odz-drop.over,#odz-drop:focus-within{border-color:#fff;background:#1a1a1a}
 #odz-drop input{position:absolute;opacity:0;width:1px;height:1px}
 #odz-bar{height:10px;margin:18px 0 8px;border-radius:5px;background:#333;overflow:hidden}
 #odz-bar div{height:100%;width:0;background:#fff}
-#odz-msg,#odz-hint{margin:12px 0 0;overflow-wrap:anywhere}
-#odz-hint{color:#bbb}
+#odz-msg{margin:12px 0 0;overflow-wrap:anywhere}
 #odz-close{margin-top:20px;padding:11px 22px;border:1px solid #777;border-radius:10px;background:transparent;color:#fff;font:inherit;cursor:pointer}
 #odz-dlg [hidden]{display:none}
 `;
@@ -81,16 +77,6 @@ function selectLora(name) {
     return picked;
 }
 
-async function showHint() {
-    let list = [];
-    try {
-        list = await (await api.fetchApi("/models/loras")).json();
-    } catch {
-        return;
-    }
-    el.hint.hidden = list.some((n) => n.split(/[\\/]/).pop() === REALISM);
-}
-
 async function handleFiles(files) {
     if (busy || !files.length) return;
     busy = true;
@@ -112,7 +98,6 @@ async function handleFiles(files) {
     el.msg.textContent = lines.join(" ");
     busy = false;
     el.close.disabled = false;
-    await showHint();
 }
 
 function build() {
@@ -133,12 +118,11 @@ function build() {
         <label id="odz-drop">Přetáhni sem soubor<br>nebo klikni a vyber ho<input type="file" accept=".safetensors" multiple></label>
         <div id="odz-bar" hidden><div></div></div>
         <p id="odz-msg" role="status"></p>
-        <p id="odz-hint" hidden>Ještě ti chybí realism LoRA. <a href="${REALISM_URL}" target="_blank" rel="noopener">Stáhni ji tady</a> a nahraj ji sem taky.</p>
         <button id="odz-close" type="button">Zavřít</button>`;
     document.body.append(open, dlg);
 
     const $ = (s) => dlg.querySelector(s);
-    el = { bar: $("#odz-bar"), fill: $("#odz-bar div"), msg: $("#odz-msg"), hint: $("#odz-hint"), close: $("#odz-close") };
+    el = { bar: $("#odz-bar"), fill: $("#odz-bar div"), msg: $("#odz-msg"), close: $("#odz-close") };
     const drop = $("#odz-drop");
     const input = $("input");
 
@@ -146,7 +130,6 @@ function build() {
         el.msg.textContent = "";
         el.bar.hidden = true;
         dlg.showModal();
-        showHint();
     };
     el.close.onclick = () => dlg.close();
     dlg.addEventListener("cancel", (e) => busy && e.preventDefault());
